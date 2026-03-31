@@ -7,6 +7,7 @@ interface EnvVars {
     STRIPE_ENDPOINT_SECRET: string;
     STRIPE_SUCCESS_URL: string;
     STRIPE_CANCEL_URL: string;
+    NATS_SERVERS: string[];
 }
 
 const envsSchema = joi.object({
@@ -15,10 +16,12 @@ const envsSchema = joi.object({
     STRIPE_ENDPOINT_SECRET: joi.string().required(),
     STRIPE_SUCCESS_URL: joi.string().required(),
     STRIPE_CANCEL_URL: joi.string().required(),
+    NATS_SERVERS: joi.array().items(joi.string()).required(),
 }).unknown(true);
 
 const {error, value} = envsSchema.validate({
-    ...process.env
+    ...process.env,
+    NATS_SERVERS: process.env.NATS_SERVERS?.split(','),
 });
 
 if (error) {
@@ -33,4 +36,5 @@ export const envs = {
     STRIPE_ENDPOINT_SECRET: envVars.STRIPE_ENDPOINT_SECRET,
     STRIPE_SUCCESS_URL: envVars.STRIPE_SUCCESS_URL,
     STRIPE_CANCEL_URL: envVars.STRIPE_CANCEL_URL,
+    NATS_SERVERS: envVars.NATS_SERVERS,
 }
